@@ -83,6 +83,23 @@ return {
           use_absolute_path = true,
         },
       },
+      config = function(_, opts)
+        require("img-clip").setup(opts)
+
+        -- Workaround for HakonHarnes/img-clip.nvim: pasting a URL containing
+        -- percent-encoded characters (e.g. %20) crashes with "invalid capture
+        -- index", because the URL is used unescaped as a gsub replacement in
+        -- markup.get_template. Escape % for non-file-path input (URLs); the
+        -- file-path branch already escapes it internally.
+        local markup = require("img-clip.markup")
+        local get_template = markup.get_template
+        markup.get_template = function(input, is_file_path)
+          if input and not is_file_path then
+            input = input:gsub("%%", "%%%%")
+          end
+          return get_template(input, is_file_path)
+        end
+      end,
     },
     {
       -- Make sure to set this up properly if you have lazy=true
