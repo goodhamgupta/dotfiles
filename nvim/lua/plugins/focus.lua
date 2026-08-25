@@ -1,82 +1,55 @@
+-- Golden-ratio autoresize of the focused window, mirroring roman/golden-ratio
+-- from ~/.vimrc. width/height = 0 means resize to the golden ratio (1.618).
 ---@type LazySpec
-return {}
---- return {
----   "nvim-focus/focus.nvim",
----   version = "*",
----   lazy = false,
----   opts = {
----     autoresize = {
----       enable = true,
----       width = 100,
----       height = 25,
----       minwidth = 20,
----       minheight = 5,
----       height_quickfix = 10,
----     },
----     split = {
----       bufnew = false,
----       tmux = false,
----     },
----     ui = {
----       number = false,
----       relativenumber = true,
----       hybridnumber = true,
----       absolutenumber_unfocussed = false,
----       cursorline = true,
----       cursorcolumn = false,
----       colorcolumn = {
----         enable = false,
----       },
----       signcolumn = true,
----       winhighlight = false,
----     },
----   },
----   config = function(_, opts)
----     local focus = require("focus")
----     focus.setup(opts)
----     
----     -- Disable focus for certain filetypes and buffer names
----     local ignore_filetypes = { 
----       'NvimTree', 'neo-tree', 'avante', 'nui-tree', 'nui-split', 
----       'telescope', 'alpha', 'dashboard', 'Outline' 
----     }
----     local ignore_buftypes = { 
----       'nofile', 'prompt', 'popup', 'terminal' 
----     }
----     
----     -- Custom function to check if we should disable focus
----     local function should_disable_focus()
----       local buftype = vim.bo.buftype
----       local filetype = vim.bo.filetype
----       local bufname = vim.fn.bufname('%')
----       
----       -- Check buffer types
----       for _, bt in ipairs(ignore_buftypes) do
----         if buftype == bt then return true end
----       end
----       
----       -- Check filetypes
----       for _, ft in ipairs(ignore_filetypes) do
----         if filetype == ft then return true end
----       end
----       
----       -- Check buffer names for specific patterns
----       if bufname:match('avante://') or bufname:match('NvimTree') then
----         return true
----       end
----       
----       return false
----     end
----     
----     -- Disable focus when entering certain windows
----     vim.api.nvim_create_autocmd({ "WinEnter", "BufWinEnter" }, {
----       callback = function()
----         if should_disable_focus() then
----           focus.focus_disable()
----         else
----           focus.focus_enable()
----         end
----       end,
----     })
----   end,
---- }
+return {
+  "nvim-focus/focus.nvim",
+  version = "*",
+  lazy = false,
+  opts = {
+    autoresize = {
+      enable = true,
+      width = 0,
+      height = 0,
+      minwidth = 20,
+      minheight = 5,
+      height_quickfix = 10,
+    },
+    split = {
+      bufnew = false,
+      tmux = false,
+    },
+    -- resize-only: leave numbers, cursorline, signcolumn etc. untouched,
+    -- the way golden-ratio behaves in vim
+    ui = {
+      number = false,
+      relativenumber = false,
+      hybridnumber = false,
+      absolutenumber_unfocussed = false,
+      cursorline = false,
+      cursorcolumn = false,
+      colorcolumn = { enable = false },
+      signcolumn = false,
+      winhighlight = false,
+    },
+  },
+  config = function(_, opts)
+    require("focus").setup(opts)
+
+    -- Skip transient UI windows. neo-tree is intentionally NOT excluded so
+    -- the explorer grows when focused, like NERDTree with golden-ratio.
+    local ignore_buftypes = { "prompt", "popup" }
+    local ignore_filetypes = { "avante", "AvanteInput", "AvanteSelectedFiles" }
+
+    local augroup = vim.api.nvim_create_augroup("UserFocusDisable", { clear = true })
+    vim.api.nvim_create_autocmd("WinEnter", {
+      group = augroup,
+      desc = "Disable focus autoresize for special buftypes",
+      callback = function() vim.w.focus_disable = vim.tbl_contains(ignore_buftypes, vim.bo.buftype) end,
+    })
+    vim.api.nvim_create_autocmd("FileType", {
+      group = augroup,
+      desc = "Disable focus autoresize for special filetypes",
+      callback = function() vim.b.focus_disable = vim.tbl_contains(ignore_filetypes, vim.bo.filetype) end,
+    })
+  end,
+}
