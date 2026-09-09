@@ -10,7 +10,7 @@ return {
     opts = function(_, opts)
       local supported_servers = {
         bashls = "bashls",
-        clangd = "clangd",
+        -- Use native clangd so it can read host SDKs and Homebrew headers.
         basedpyright = "pyright",
         denols = "denols",
         dockerls = "dockerls",
