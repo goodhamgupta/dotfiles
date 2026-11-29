@@ -14,7 +14,8 @@ return {
     -- this file can contain specific instructions for your project
     instructions_file = "avante.md",
     -- for example
-    provider = "claude",
+    -- Use Claude Code's existing login and token management.
+    provider = "claude-code",
     providers = {
       claude = {
         endpoint = "https://api.anthropic.com",
@@ -38,9 +39,14 @@ return {
         },
         ["claude-code"] = {
           command = "npx",
-          args = { "@zed-industries/claude-code-acp" },
+          args = { "--yes", "@agentclientprotocol/claude-agent-acp@0.113.0" },
           env = {
             NODE_NO_WARNINGS = "1",
+            -- Avante's ACP launcher only forwards explicitly listed variables.
+            HOME = os.getenv("HOME"),
+            USER = os.getenv("USER"),
+            CLAUDE_CODE_EXECUTABLE = vim.fn.exepath("claude"),
+            ACP_PERMISSION_MODE = "default",
           },
         },
         ["goose"] = {
