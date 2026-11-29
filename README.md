@@ -11,3 +11,13 @@ this repository (back up an existing `~/.config/rex/init.lua` first):
 mkdir -p ~/.config/rex
 ln -s ~/shubham/dotfiles/rex/init.lua ~/.config/rex/init.lua
 ```
+
+## Zsh (macOS)
+
+`zshrc` and `zprofile` contain the current shell setup for Homebrew at
+`/opt/homebrew`. Back up existing `~/.zshrc` and `~/.zprofile` files, then link them:
+
+```sh
+ln -s ~/shubham/dotfiles/zshrc ~/.zshrc
+ln -s ~/shubham/dotfiles/zprofile ~/.zprofile
+```

@@ -1,11 +1,19 @@
-# If you come from bash you might have to change your $PATH.
-# export PATH=$HOME/bin:/usr/local/bin:$PATH
+# ASCII BOAT SHELL INTEGRATION START boat
+case ":$PATH:" in
+  *":/Users/shubhamgupta/.ascii/bin:"*) ;;
+  *) PATH="/Users/shubhamgupta/.ascii/bin:$PATH" ;;
+esac
+export PATH
+# ASCII BOAT SHELL INTEGRATION END boat
 
-# Path to your oh-my-zsh installation.
-export ZSH="/Users/Shubham/.oh-my-zsh"
+# If you come from bash you might have to change your $PATH.
+# export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
+
+# Path to your Oh My Zsh installation.
+export ZSH="$HOME/.oh-my-zsh"
 
 # Set name of the theme to load --- if set to "random", it will
-# load a random theme each time oh-my-zsh is loaded, in which case,
+# load a random theme each time Oh My Zsh is loaded, in which case,
 # to know which specific one was loaded, run: echo $RANDOM_THEME
 # See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
 ZSH_THEME="robbyrussell"
@@ -23,14 +31,13 @@ ZSH_THEME="robbyrussell"
 # Case-sensitive completion must be off. _ and - will be interchangeable.
 # HYPHEN_INSENSITIVE="true"
 
-# Uncomment the following line to disable bi-weekly auto-update checks.
-# DISABLE_AUTO_UPDATE="true"
-
-# Uncomment the following line to automatically update without prompting.
-# DISABLE_UPDATE_PROMPT="true"
+# Uncomment one of the following lines to change the auto-update behavior
+# zstyle ':omz:update' mode disabled  # disable automatic updates
+# zstyle ':omz:update' mode auto      # update automatically without asking
+# zstyle ':omz:update' mode reminder  # just remind me to update when it's time
 
 # Uncomment the following line to change how often to auto-update (in days).
-# export UPDATE_ZSH_DAYS=13
+# zstyle ':omz:update' frequency 13
 
 # Uncomment the following line if pasting URLs and other text is messed up.
 # DISABLE_MAGIC_FUNCTIONS="true"
@@ -45,8 +52,9 @@ ZSH_THEME="robbyrussell"
 # ENABLE_CORRECTION="true"
 
 # Uncomment the following line to display red dots whilst waiting for completion.
-# Caution: this setting can cause issues with multiline prompts (zsh 5.7.1 and newer seem to work)
-# See https://github.com/ohmyzsh/ohmyzsh/issues/5765
+# You can also set it to another string to have that shown instead of the default red dots.
+# e.g. COMPLETION_WAITING_DOTS="%F{yellow}waiting...%f"
+# Caution: this setting can cause issues with multiline prompts in zsh < 5.7.1 (see #5765)
 # COMPLETION_WAITING_DOTS="true"
 
 # Uncomment the following line if you want to disable marking untracked files
@@ -70,10 +78,18 @@ ZSH_THEME="robbyrussell"
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git autojump)
+plugins=(git)
 
-export ZSH_DISABLE_COMPFIX="true"
-source $ZSH/oh-my-zsh.sh
+# Register completion paths before Oh My Zsh initializes completion once.
+typeset -U path fpath
+fpath+=("$HOME/.zfunc")
+
+# Load Autojump once, without its wrapper's duplicate sources and brew lookups.
+if [[ -r "${HOMEBREW_PREFIX:-/opt/homebrew}/share/autojump/autojump.zsh" ]]; then
+  BREW_PREFIX="${HOMEBREW_PREFIX:-/opt/homebrew}" source "${HOMEBREW_PREFIX:-/opt/homebrew}/share/autojump/autojump.zsh"
+fi
+
+source "$ZSH/oh-my-zsh.sh"
 
 # User configuration
 
@@ -86,53 +102,135 @@ source $ZSH/oh-my-zsh.sh
 # if [[ -n $SSH_CONNECTION ]]; then
 #   export EDITOR='vim'
 # else
-#   export EDITOR='mvim'
+#   export EDITOR='nvim'
 # fi
 
 # Compilation flags
-# export ARCHFLAGS="-arch x86_64"
+# export ARCHFLAGS="-arch $(uname -m)"
 
-# Set personal aliases, overriding those provided by oh-my-zsh libs,
-# plugins, and themes. Aliases can be placed here, though oh-my-zsh
-# users are encouraged to define aliases within the ZSH_CUSTOM folder.
+# Set personal aliases, overriding those provided by Oh My Zsh libs,
+# plugins, and themes. Aliases can be placed here, though Oh My Zsh
+# users are encouraged to define aliases within a top-level file in
+# the $ZSH_CUSTOM folder, with .zsh extension. Examples:
+# - $ZSH_CUSTOM/aliases.zsh
+# - $ZSH_CUSTOM/macos.zsh
 # For a full list of active aliases, run `alias`.
 #
 # Example aliases
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
+#
+alias g="git"
+alias gst="git status"
+alias gb="git branch"
+alias ga="git add"
+alias gau="git add -u"
+alias gaa="git add --all"
+alias gapa="git add --patch"
+alias gc="git commit -v"
+alias gc!="git commit -v --amend"
+alias gca="git commit -v -a"
+alias gca!="git commit -v -a --amend"
+alias gcan!="git commit -v -a --no-edit --amend"
+alias gcans!="git commit -v -a -s --no-edit --amend"
+alias ggpush="git push -u origin $__git_ps1"
+alias ggpull="git pull origin $__git_ps1"
+alias gcb="git checkout -b"
+alias gcl="git clone --recursive"
+alias gcm="git checkout master"
+alias gco="git checkout"
+alias gd="git diff"
+alias gdca="git diff --cached"
+alias glg="git log --stat --max-count = 10"
+alias glgg="git log --graph --max-count = 10"
+alias glgga="git log --graph --decorate --all"
+alias glo="git log --oneline --decorate --color"
+alias glog="git log --oneline --decorate --color --graph"
+alias glp="_git_log_prettily (git log --pretty=$1)"
+alias gm="git merge"
+alias gma="git merge --abort"
+alias gp="git push"
+alias gwip="git add -A; git ls-files --deleted -z | xargs -r0 git rm; git commit -m "--wip--""
 
-source ~/.bash_profile
+# Tmux configuration
+alias tn="tmux new -s"
+alias tl="tmux list-sessions"
+alias ta="tmux attach -t"
 
-export PATH="/usr/local/opt/bison/bin:$PATH"
+# ASDF configuration
+export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
 
-# >>> conda initialize >>>
-# !! Contents within this block are managed by 'conda init' !!
-__conda_setup="$('/Users/Shubham/miniconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
-if [ $? -eq 0 ]; then
-    eval "$__conda_setup"
-else
-    if [ -f "/Users/Shubham/miniconda3/etc/profile.d/conda.sh" ]; then
-        . "/Users/Shubham/miniconda3/etc/profile.d/conda.sh"
-    else
-        export PATH="/Users/Shubham/miniconda3/bin:$PATH"
-    fi
+# Added by Hugging Face CLI installer
+export PATH="/Users/shubhamgupta/.local/bin:$PATH"
+
+. "$HOME/.atuin/bin/env"
+
+eval "$(atuin init zsh)"
+
+# pnpm
+export PNPM_HOME="/Users/shubhamgupta/Library/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+# pnpm end
+export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
+
+. "$HOME/.cargo/env"
+
+# >>> MCP Agent Mail bd path /Users/shubhamgupta/.local/bin
+if [[ ":$PATH:" != *":/Users/shubhamgupta/.local/bin:"* ]]; then
+  export PATH="/Users/shubhamgupta/.local/bin:$PATH"
 fi
-unset __conda_setup
-# <<< conda initialize <<<
+# <<< MCP Agent Mail bd path
 
-alias ls='lsd'
+# >>> MCP Agent Mail alias
+alias am='cd "/Users/shubhamgupta/shubham/paper_reviews/lfm/mcp_agent_mail" && scripts/run_server_with_token.sh'
+# <<< MCP Agent Mail alias
 
-alias work="timer 50m && terminal-notifier -message 'Pomodoro'\
-        -title 'Work Timer is up! Take a Break 😊'\
-        -appIcon '~/Pictures/pumpkin.png'\
-        -sound Crystal"
+# bun completions
+[ -s "/Users/shubhamgupta/.bun/_bun" ] && source "/Users/shubhamgupta/.bun/_bun"
 
-alias rest="timer 10m && terminal-notifier -message 'Pomodoro'\
-        -title 'Break is over! Get back to work 😬'\
-        -appIcon '~/Pictures/pumpkin.png'\
-        -sound Crystal"
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+export DOCKER_HOST="unix://$(podman machine inspect podman-machine-default --format '{{.ConnectionInfo.PodmanSocket.Path}}')"
+alias docker=podman
 
+# kimi-code
+export PATH="/Users/shubhamgupta/.kimi-code/bin:$PATH"
 
-. /usr/local/opt/asdf/libexec/asdf.sh
-
-eval "$(rbenv init - zsh)"
+# ASCII BOAT SHELL INTEGRATION START boat
+boat() {
+  current_file=$(mktemp)
+  convo_file=$(mktemp)
+  old_current_file=${BOAT_CURRENT_ID_FILE-}
+  old_convo_file=${BOAT_CURRENT_CONVO_FILE-}
+  export BOAT_CURRENT_ID_FILE="$current_file"
+  export BOAT_CURRENT_CONVO_FILE="$convo_file"
+  command "/Users/shubhamgupta/.ascii/bin/boat" "$@"
+  boat_status=$?
+  if [ "$boat_status" -eq 0 ]; then
+    case "${1:-}" in
+      new|start|fork)
+        if [ -s "$current_file" ]; then
+          current_id=$(tr -d '[:space:]' < "$current_file")
+          if [ -n "$current_id" ]; then export BOAT_CURRENT_ID="$current_id"; fi
+        fi
+        ;;
+    esac
+    case "${1:-}" in
+      prompt)
+        if [ -s "$convo_file" ]; then
+          IFS= read -r current_convo < "$convo_file" || current_convo=""
+          if [ -n "$current_convo" ]; then export BOAT_CURRENT_CONVO="$current_convo"; fi
+        fi
+        ;;
+    esac
+  fi
+  if [ -n "$old_current_file" ]; then export BOAT_CURRENT_ID_FILE="$old_current_file"; else unset BOAT_CURRENT_ID_FILE; fi
+  if [ -n "$old_convo_file" ]; then export BOAT_CURRENT_CONVO_FILE="$old_convo_file"; else unset BOAT_CURRENT_CONVO_FILE; fi
+  rm -f "$current_file" "$convo_file"
+  return "$boat_status"
+}
+# ASCII BOAT SHELL INTEGRATION END boat
